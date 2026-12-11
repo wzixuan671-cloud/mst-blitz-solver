@@ -2,7 +2,9 @@
 
 Reads one graph from /input/<id>.in and writes the total weight of its
 minimum spanning tree (or -1 when the graph is not connected) to
-/output/<id>.out.
+/output/<id>.out. When the harness sets MAKEFUN_INPUT_DIR /
+MAKEFUN_OUTPUT_DIR, those directories are used instead (they are the
+process driver's stand-ins for the /input and /output mounts).
 
 Input: first line holds n (vertices) and m (edges); each of the next m
 lines holds u, v and w, an undirected edge between vertices u and v
@@ -61,14 +63,16 @@ def solve(data: bytes) -> str:
 
 
 def main() -> None:
-    names = os.listdir("/input")
+    in_dir = os.environ.get("MAKEFUN_INPUT_DIR", "/input")
+    out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
+    names = os.listdir(in_dir)
     name = names[0]
-    with open("/input/" + name, "rb") as f:
+    with open(os.path.join(in_dir, name), "rb") as f:
         data = f.read()
     ans = solve(data)
-    os.makedirs("/output", exist_ok=True)
+    os.makedirs(out_dir, exist_ok=True)
     out_name = name[:-3] + ".out" if name.endswith(".in") else name + ".out"
-    with open("/output/" + out_name, "w") as f:
+    with open(os.path.join(out_dir, out_name), "w") as f:
         f.write(ans + "\n")
 
 
